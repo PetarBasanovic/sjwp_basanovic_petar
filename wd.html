@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Histogram with Tooltip</title>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    .tooltip {
+        position: absolute;
+        opacity: 0;
+        background: black;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        pointer-events: none;
+        font-size: 14px;
+    }
+
+    .bar {
+        fill: #69b3a2;
+    }
+
+    .bar:hover {
+        fill: #4f998b;
+    }
+</style>
+</head>
+<body>
+
+<h2>Histogram Frekvencije</h2>
+
+<div id="my_dataviz"></div>
+
+<script>
+
+// Data
+const data = [
+    { interval: "40-49", frekvencija: 1 },
+    { interval: "50-59", frekvencija: 3 },
+    { interval: "60-69", frekvencija: 6 },
+    { interval: "70-79", frekvencija: 10 },
+    { interval: "80-89", frekvencija: 7 },
+    { interval: "90-99", frekvencija: 3 }
+];
+
+// Dimensions
+const margin = { top: 20, right: 30, bottom: 50, left: 50 };
+const width = 700 - margin.left - margin.right;
+const height = 450 - margin.top - margin.bottom;
+
+// SVG
+const svg = d3.select("#my_dataviz")
+    .append("svg")
+    .attr("width", width + margin.left + margin.right)
+    .attr("height", height + margin.top + margin.bottom)
+    .append("g")
+    .attr(
+        "transform",
+        `translate(${margin.left},${margin.top})`
+    );
+
+// X scale
+const x = d3.scaleBand()
+    .domain(data.map(d => d.interval))
+    .range([0, width])
+    .padding(0.1);
+
+// X axis
+svg.append("g")
+    .attr("transform", `translate(0,${height})`)
+    .call(d3.axisBottom(x));
+
+// Y scale
+const y = d3.scaleLinear()
+    .domain([0, d3.max(data, d => d.frekvencija)])
+    .nice()
+    .range([height, 0]);
+
+// Y axis
+svg.append("g")
+    .call(d3.axisLeft(y));
+
+// Tooltip
+const tooltip = d3.select("body")
+    .append("div")
+    .attr("class", "tooltip");
+
+// Bars
+svg.selectAll(".bar")
+    .data(data)
+    .enter()
+    .append("rect")
+    .attr("class", "bar")
+    .attr("x", d => x(d.interval))
+    .attr("y", d => y(d.frekvencija))
+    .attr("width", x.bandwidth())
+    .attr("height", d => height - y(d.frekvencija))
+    .on("mouseover", function(event, d) {
+        tooltip
+            .style("opacity", 1)
+            .html(
+                `<strong>Interval:</strong> ${d.interval}<br>
+                 <strong>Frekvencija:</strong> ${d.frekvencija}`
+            );
+    })
+    .on("mousemove", function(event) {
+        tooltip
+            .style("left", (event.pageX + 10) + "px")
+            .style("top", (event.pageY - 20) + "px");
+    })
+    .on("mouseout", function() {
+        tooltip.style("opacity", 0);
+    });
+
+// X label
+svg.append("text")
+    .attr("x", width / 2)
+    .attr("y", height + 40)
+    .style("text-anchor", "middle")
+    .text("Interval");
+
+// Y label
+svg.append("text")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -height / 2)
+    .attr("y", -35)
+    .style("text-anchor", "middle")
+    .text("Frekvencija");
+
+</script>
+
+</body>
+</html>
